@@ -1,0 +1,46 @@
+[
+  {
+    "id": "jellyfin",
+    "execute-command": "python",
+    "command-working-directory": "/webhook",
+    "pass-arguments-to-command": [
+      {"source": "string", "name": "-m"},
+      {"source": "string", "name": "notify"},
+      {"source": "string", "name": "jellyfin"},
+      {"source": "entire-payload"}
+    ]
+  },
+  {
+    "id": "sonarr",
+    "execute-command": "python",
+    "command-working-directory": "/webhook",
+    "pass-arguments-to-command": [
+      {"source": "string", "name": "-m"},
+      {"source": "string", "name": "notify"},
+      {"source": "string", "name": "sonarr"},
+      {"source": "entire-payload"}
+    ]
+  },
+  {
+    "id": "radarr",
+    "execute-command": "python",
+    "command-working-directory": "/webhook",
+    "pass-arguments-to-command": [
+      {"source": "string", "name": "-m"},
+      {"source": "string", "name": "notify"},
+      {"source": "string", "name": "radarr"},
+      {"source": "entire-payload"}
+    ]
+  },
+  {
+    "id": "media-auto",
+    "execute-command": "python",
+    "command-working-directory": "/webhook",
+    "pass-arguments-to-command": [
+      {"source": "string", "name": "-m"},
+      {"source": "string", "name": "notify"},
+      {"source": "string", "name": "auto"},
+      {"source": "entire-payload"}
+    ]
+  }
+]

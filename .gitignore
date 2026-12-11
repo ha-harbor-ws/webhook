@@ -4,3 +4,15 @@ coverage
 webhook
 /test/hookecho
 build
+.env
+.env.*
+!.env.example
+jellyfin-hook.sh
+tg-radarr-notify.sh
+tg-sonarr-notify.sh
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+notify/tmp/
