@@ -108,30 +108,43 @@ class TelegramClient:
 
     @staticmethod
     def _make_thumbnail(video: Path, out: Path) -> None:
+        render = Path("/dev/dri/renderD128")
+        attempts = []
+        if render.is_char_device() or render.exists():
+            attempts.append(True)
+        attempts.append(False)
+        for hwaccel in attempts:
+            if out.exists():
+                out.unlink(missing_ok=True)
+            if TelegramClient._ffmpeg_thumbnail(video, out, hwaccel=hwaccel):
+                return
+
+    @staticmethod
+    def _ffmpeg_thumbnail(video: Path, out: Path, *, hwaccel: bool) -> bool:
+        command = ["ffmpeg", "-y", "-v", "error"]
+        if hwaccel:
+            command.extend(["-hwaccel", "vaapi", "-hwaccel_device", "/dev/dri/renderD128"])
+        command.extend(
+            [
+                "-ss",
+                "00:00:24",
+                "-i",
+                str(video),
+                "-vframes",
+                "1",
+                "-q:v",
+                "2",
+                "-vf",
+                "scale=1920:1080:flags=lanczos,unsharp=5:5:1.0:5:5:0.0",
+                str(out),
+            ]
+        )
         try:
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-y",
-                    "-v",
-                    "quiet",
-                    "-ss",
-                    "00:00:24",
-                    "-i",
-                    str(video),
-                    "-vframes",
-                    "1",
-                    "-q:v",
-                    "2",
-                    "-vf",
-                    "scale=1920:1080:flags=lanczos,unsharp=5:5:1.0:5:5:0.0",
-                    str(out),
-                ],
-                check=False,
-                timeout=120,
-            )
+            result = subprocess.run(command, check=False, timeout=120)
         except (FileNotFoundError, subprocess.SubprocessError) as exc:
             log.warning("Не удалось сделать thumbnail: %s", exc)
+            return False
+        return result.returncode == 0 and out.is_file() and out.stat().st_size > 0
 
     def notify_chats(self, caption: str, *, video: Path | None = None, photo: Path | None = None, extra_chat_id: str | None = None) -> None:
         chats = [self.settings.telegram_chat_id]

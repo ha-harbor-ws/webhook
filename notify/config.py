@@ -97,6 +97,7 @@ def load_settings(env_file: str | Path | None = None) -> Settings:
         load_dotenv(env_file, override=False)
     else:
         load_dotenv(override=False)
+        load_dotenv("/etc/webhook/.env", override=False)
 
     workdir = Path(_env("WORKDIR", "/webhook/tmp"))
     trailer_dir = Path(_env("TRAILER_DIR", str(workdir / "trailers")))

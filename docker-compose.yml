@@ -1,0 +1,30 @@
+services:
+  webhook:
+    build: .
+    image: harborws/webhook:latest
+    container_name: webhook1
+    hostname: webhook1
+    restart: always
+    tty: true
+    stdin_open: true
+    environment:
+      TZ: Europe/Moscow
+      NVIDIA_VISIBLE_DEVICES: ALL
+      NVIDIA_DRIVER_CAPABILITIES: ALL
+    ports:
+      - "9000:9000"
+    volumes:
+      - /volume1/docker/webhook1/config:/etc/webhook
+      - /volume1/docker/webhook1/bin:/webhook/bin
+      - /volume1/docker/webhook1/log:/webhook/log
+      - /volume1/docker/webhook1/tmp:/webhook/tmp
+      - /volume1/FILMS/torrents:/data
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card0:/dev/dri/card0
+    networks:
+      - myhome
+
+networks:
+  myhome:
+    external: true

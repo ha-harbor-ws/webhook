@@ -2,7 +2,7 @@
   {
     "id": "jellyfin",
     "execute-command": "python",
-    "command-working-directory": "/webhook",
+      "command-working-directory": "/etc/webhook",
     "pass-arguments-to-command": [
       {"source": "string", "name": "-m"},
       {"source": "string", "name": "notify"},
@@ -13,7 +13,7 @@
   {
     "id": "sonarr",
     "execute-command": "python",
-    "command-working-directory": "/webhook",
+      "command-working-directory": "/etc/webhook",
     "pass-arguments-to-command": [
       {"source": "string", "name": "-m"},
       {"source": "string", "name": "notify"},
@@ -24,7 +24,7 @@
   {
     "id": "radarr",
     "execute-command": "python",
-    "command-working-directory": "/webhook",
+      "command-working-directory": "/etc/webhook",
     "pass-arguments-to-command": [
       {"source": "string", "name": "-m"},
       {"source": "string", "name": "notify"},
@@ -35,7 +35,7 @@
   {
     "id": "media-auto",
     "execute-command": "python",
-    "command-working-directory": "/webhook",
+      "command-working-directory": "/etc/webhook",
     "pass-arguments-to-command": [
       {"source": "string", "name": "-m"},
       {"source": "string", "name": "notify"},
