@@ -135,7 +135,7 @@ TRAILER_DIR=/webhook/tmp/trailers
 ```json
 {
   "id": "sonarr",
-  "execute-command": "python",
+  "execute-command": "/usr/local/bin/python",
   "command-working-directory": "/etc/webhook",
   "pass-arguments-to-command": [
     {"source": "string", "name": "-m"},

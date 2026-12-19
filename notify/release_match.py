@@ -18,7 +18,8 @@ NOISE = frozenset(
     """.split()
 )
 
-SERIES_MARK = re.compile(r"(?i)\bS\d{1,3}[ ._-]*E\d{1,4}\b")
+# S01E02, S1-2E1-20, S01 E01
+SERIES_MARK = re.compile(r"(?i)\bS\d{1,3}(?:[ ._-]+\d{1,3})?[ ._-]*E\d{1,4}\b")
 YEAR_MARK = re.compile(r"\b((?:19|20)\d{2})\b")
 TOKEN_SPLIT = re.compile(r"[^0-9A-Za-zА-Яа-яЁё]+")
 
@@ -52,8 +53,9 @@ def release_query(title: str) -> tuple[str, int | None, str]:
     return " ".join(words), year, kind
 
 
-def kind_from_categories(categories: list[str] | None, title_kind: str) -> str:
-    blob = " ".join(categories or []).lower()
+def kind_from_categories(categories: list[Any] | None, title_kind: str) -> str:
+    # Prowlarr иногда шлёт null внутри списка категорий.
+    blob = " ".join(str(item) for item in (categories or []) if item).lower()
     if title_kind == "series" or any(token in blob for token in ("tv", "series", "anime")):
         return "series"
     if title_kind == "movie" or any(token in blob for token in ("movie", "film", "кино")):

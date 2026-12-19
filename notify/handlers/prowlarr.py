@@ -35,7 +35,7 @@ def handle_prowlarr(
 
 def _searcharr_chat(
     title: str,
-    categories: list[str],
+    categories: list[Any],
     sonarr: ArrClient | None,
     radarr: ArrClient | None,
 ) -> str | None:
