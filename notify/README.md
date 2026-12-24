@@ -5,6 +5,7 @@
 ## Возможности
 
 - **Jellyfin** `ItemAdded` (Movie/Episode): Kinopoisk ID, метаданные, локальный трейлер/постер, пачка эпизодов, чат из тега `searcharr-*`
+- число серий сезона: poiskkino.dev, при сбое Sonarr; `kinopoiskapiunofficial.tech` только для поиска Kinopoisk ID
 - **Jellyfin** `PlaybackStart` (Episode): текстовое уведомление
 - **Prowlarr** manual search (через тот же JSON webhook)
 - **Sonarr** Connect Webhook: `Grab` / `Test` (`eventType`)

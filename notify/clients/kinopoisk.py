@@ -104,31 +104,46 @@ class KinopoiskClient:
             raise ApiError("unofficial film", resp.status_code, resp.text)
         return resp.json()
 
-    def seasons(self, kinopoisk_id: str | int, title: str = "") -> dict[str, Any]:
-        url = f"{self.settings.kinopoisk_unofficial_url}/v2.2/films/{kinopoisk_id}/seasons"
-        while True:
+    def _dev_origin(self) -> str:
+        url = self.settings.kinopoisk_dev_url
+        marker = "/v1."
+        if marker in url:
+            return url[: url.index(marker)]
+        return url.rsplit("/", 2)[0]
+
+    def season_max_episode(self, kinopoisk_id: str | int, season_no: int, title: str = "") -> int:
+        """Максимальный номер серии сезона по данным poiskkino.dev. 0 — если данных нет."""
+        url = f"{self._dev_origin()}/v1.4/season"
+        try:
             resp = self.session.get(
                 url,
                 headers={
                     "accept": "application/json",
-                    "X-API-KEY": self.settings.kinopoisk_unofficial_api_key,
+                    "X-API-KEY": self.settings.kinopoisk_dev_api_key,
                 },
+                params={"movieId": str(kinopoisk_id), "number": str(season_no), "limit": 10},
                 timeout=60,
             )
-            if resp.status_code == 200:
-                return resp.json()
-            if resp.status_code == 402:
-                self.telegram.send_error("Лимит получения данных Kinopoiskunofficial", title=title)
-                if self.settings.rate_limit_sleep_until_next_day:
-                    time.sleep(seconds_until_next_day())
-                else:
-                    time.sleep(self.settings.metadata_retry_sleep)
+        except requests.RequestException as exc:
+            log.warning("poiskkino season %s/%s: %s", kinopoisk_id, season_no, exc)
+            return 0
+        if resp.status_code in {401, 403}:
+            self.telegram.send_error(
+                "Ошибка доступа к сезонам Kinodev" if resp.status_code == 401 else "Лимит получения данных Kinodev",
+                title=title,
+            )
+            return 0
+        if resp.status_code != 200:
+            log.warning("poiskkino season %s/%s: HTTP %s", kinopoisk_id, season_no, resp.status_code)
+            return 0
+        for doc in (resp.json() or {}).get("docs") or []:
+            if int(doc.get("number") or 0) != int(season_no):
                 continue
-            if resp.status_code == 401:
-                self.telegram.send_error("Ошибка авторизации Kinopoiskunofficial", title=title)
-                time.sleep(3600)
-                continue
-            time.sleep(self.settings.metadata_retry_sleep)
+            numbers = [int(ep.get("number") or 0) for ep in doc.get("episodes") or [] if ep.get("number")]
+            if numbers:
+                return max(numbers)
+            return int(doc.get("episodesCount") or 0)
+        return 0
 
     def resolve_id(
         self,

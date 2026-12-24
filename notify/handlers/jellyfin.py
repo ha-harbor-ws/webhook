@@ -331,13 +331,6 @@ class JellyfinHandler:
 
         if item_type == "Episode":
             season_no = int(ctx.get("season_number") or 0)
-            seasons = self.kinopoisk.seasons(kid, title=media_name)
-            total = 0
-            for item in seasons.get("items") or []:
-                for ep in item.get("episodes") or []:
-                    if int(ep.get("seasonNumber") or 0) == season_no:
-                        total = max(total, int(ep.get("episodeNumber") or 0))
-
             episodes_payload = self.jellyfin.get_episodes(ctx["series_id"], ctx["season_id"])
             available = sorted(
                 {
@@ -346,6 +339,7 @@ class JellyfinHandler:
                     if ep.get("LocationType") == "FileSystem" and ep.get("IndexNumber") is not None
                 }
             )
+            total = self._season_episode_total(ctx, kid, season_no, media_name, available)
             year = messages.series_year_label(ctx.get("premiere"), ctx.get("end"))
             caption = messages.jellyfin_episode_import(
                 title=ratings["name"] or ctx.get("title") or "",
@@ -381,6 +375,33 @@ class JellyfinHandler:
             size=ctx.get("size"),
         )
         return caption, media_path
+
+    def _season_episode_total(
+        self,
+        ctx: dict[str, Any],
+        kinopoisk_id: str,
+        season_no: int,
+        title: str,
+        available: list[int],
+    ) -> int:
+        """Сначала poiskkino.dev, затем Sonarr, затем уже известные серии Jellyfin."""
+        total = self.kinopoisk.season_max_episode(kinopoisk_id, season_no, title=title)
+        if total:
+            return total
+        try:
+            series = self.sonarr.find_series(tvdb_id=ctx.get("tvdb"), imdb_id=str(ctx.get("imdb") or "") or None)
+        except Exception:
+            log.exception("Sonarr: не удалось найти сериал для подсчёта серий")
+            series = None
+        if series and series.get("id"):
+            total = self.sonarr.season_max_episode(series["id"], season_no)
+            if total:
+                log.info("%s: число серий сезона %s взято из Sonarr: %s", title, season_no, total)
+                return total
+        if available:
+            log.info("%s: число серий сезона %s взято из Jellyfin: %s", title, season_no, max(available))
+            return max(available)
+        return 0
 
     def _wait_trailer(self, item_id: str, title: str) -> str | None:
         attempts = 0

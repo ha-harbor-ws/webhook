@@ -40,6 +40,29 @@ class ArrClient:
     def movie(self, movie_id: str | int) -> dict[str, Any]:
         return self.get_json(f"/api/v3/movie/{movie_id}")
 
+    def season_max_episode(self, series_id: str | int, season_number: int) -> int:
+        """Максимальный номер серии сезона в Sonarr. 0 — если серий нет или запрос не удался."""
+        try:
+            resp = self.session.get(
+                f"{self.base}/api/v3/episode",
+                headers=self._headers(),
+                params={"seriesId": series_id, "seasonNumber": season_number},
+                timeout=60,
+            )
+            resp.raise_for_status()
+            episodes = resp.json()
+        except Exception:
+            log.warning("Sonarr episodes series=%s season=%s failed", series_id, season_number)
+            return 0
+        if not isinstance(episodes, list):
+            return 0
+        numbers = [
+            int(item.get("episodeNumber") or 0)
+            for item in episodes
+            if int(item.get("seasonNumber") or -1) == int(season_number) and item.get("episodeNumber")
+        ]
+        return max(numbers) if numbers else 0
+
     def lookup(self, path: str, term: str) -> list[dict[str, Any]]:
         resp = self.session.get(
             f"{self.base}{path}",
